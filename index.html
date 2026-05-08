@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SIM PPRA - Puskesmas & Klinik</title>
     
-    <!-- Pustaka Eksternal -->
     <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -37,7 +36,6 @@
 
     <div id="main-app" class="flex flex-col h-full w-full overflow-y-auto pb-20">
         
-        <!-- HEADER UTAMA -->
         <header class="bg-teal-900 text-white py-6 px-4 shadow-md no-print border-b-4 border-teal-500 sticky top-0 z-40">
             <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
                 <div class="flex flex-col">
@@ -55,7 +53,6 @@
             </div>
         </header>
 
-        <!-- ==================== TAB 0: PENJELASAN ==================== -->
         <main id="tab-penjelasan" class="max-w-5xl mx-auto px-4 py-8 main-content block">
             <div class="bg-white rounded-xl shadow-md p-8 border border-slate-200">
                 <h2 class="text-2xl font-bold text-teal-800 mb-6 border-b pb-2 text-center md:text-left">Siklus Evaluasi PPRA Terpadu</h2>
@@ -73,17 +70,14 @@
                     </div>
                 </div>
 
-                <!-- BLOK METODE PENGAMBILAN DATA PKM/KLINIK -->
                 <div class="mb-8">
                     <h3 class="text-lg font-bold text-slate-800 mb-4">Metodologi & Referensi Baku Kemenkes</h3>
                     
-                    <!-- INFO PERUBAHAN KOMPOSIT KE MANDIRI -->
                     <div class="bg-indigo-50 border border-indigo-100 p-4 rounded-lg mb-4">
                         <h4 class="font-bold text-indigo-800 text-xs mb-1">ℹ️ Catatan Perubahan Sistem Evaluasi (INM & e-POR)</h4>
                         <p class="text-[11px] text-slate-700 leading-relaxed">Dahulu, evaluasi POR Puskesmas menggunakan nilai <strong>Komposit (Gabungan)</strong> di mana 4 indikator dicampur menjadi satu persentase capaian. Saat ini, sesuai pedoman INM Kemenkes terbaru, setiap indikator dinilai secara <strong>Mandiri (Terpisah)</strong> agar identifikasi masalah dan pembuatan <em>Plan of Action</em> dapat dilakukan lebih spesifik pada penyakit/resep yang bersangkutan.</p>
                     </div>
 
-                    <!-- INFO REFERENSI KUALITAS (AI) -->
                     <div class="bg-amber-50 border border-amber-100 p-4 rounded-lg mb-4">
                         <h4 class="font-bold text-amber-800 text-xs mb-1">📚 Referensi Baku Standar Kualitas (PPK)</h4>
                         <p class="text-[11px] text-slate-700 leading-relaxed">Penilaian rasionalitas peresepan dan sistem kecerdasan buatan (AI) pada aplikasi ini secara spesifik mengacu pada 3 pedoman baku dari Kementerian Kesehatan RI:</p>
@@ -94,7 +88,6 @@
                         </ol>
                     </div>
 
-                    <!-- CARA SAMPLING -->
                     <div class="bg-teal-50/40 border border-teal-100 p-5 rounded-lg">
                         <p class="text-sm font-semibold text-teal-900 mb-3">Sesuai petunjuk teknis <b>e-POR Kemenkes</b>, data indikator rasionalitas diambil dengan metode sampling harian/bulanan di ruang Farmasi.</p>
                         
@@ -128,7 +121,6 @@
             </div>
         </main>
 
-        <!-- ==================== TAB 1: KUALITAS (KESESUAIAN PPK) ==================== -->
         <main id="tab-kualitas" class="max-w-7xl w-full mx-auto px-4 py-6 hidden main-content">
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 border-b pb-4">
                 <div>
@@ -141,7 +133,6 @@
             </div>
 
             <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-8">
-                <!-- FORM INPUT KUALITAS -->
                 <div class="bg-white rounded-xl shadow-sm p-6 border border-slate-200 xl:col-span-1 h-fit sticky top-24 no-print">
                     <h2 class="font-bold text-slate-800 mb-4 border-b pb-2">Entry Data Pasien (Sampling)</h2>
                     
@@ -181,7 +172,6 @@
                             </datalist>
                         </div>
 
-                        <!-- AI ASSISTANT -->
                         <div class="mt-2">
                             <button onclick="askAIPeresepan()" class="w-full text-xs text-teal-700 font-bold hover:text-white hover:bg-teal-600 bg-teal-100 px-3 py-2.5 rounded-lg transition-all shadow-sm flex items-center justify-center gap-2 active:scale-95">
                                 💡 Minta AI Telaah Rasionalitas (PPK)
@@ -204,7 +194,6 @@
                     </div>
                 </div>
 
-                <!-- TABEL KUALITAS -->
                 <div class="xl:col-span-2 w-full">
                     <div class="bg-white rounded-xl shadow-sm p-6 border border-slate-200 mb-6 overflow-hidden flex flex-col print-shadow-none">
                         <table class="w-full text-sm text-left border-collapse">
@@ -226,7 +215,6 @@
             </div>
         </main>
 
-        <!-- ==================== TAB 2: KUANTITAS (INDIKATOR POR KEMENKES) ==================== -->
         <main id="tab-kuantitas" class="max-w-7xl w-full mx-auto px-4 py-6 hidden main-content">
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 border-b pb-4">
                 <div>
@@ -236,7 +224,6 @@
             </div>
             
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                <!-- FORM INPUT KUANTITAS -->
                 <div class="bg-white rounded-xl shadow-sm p-6 border border-slate-200 h-fit no-print">
                     <h2 class="font-bold text-slate-800 mb-4 border-b pb-2">Kertas Kerja Bulanan</h2>
                     <div class="space-y-4">
@@ -262,7 +249,6 @@
                     </div>
                 </div>
                 
-                <!-- TABEL KUANTITAS & KESIMPULAN -->
                 <div class="md:col-span-2 w-full flex flex-col gap-6">
                     <div class="bg-white rounded-xl shadow-sm p-6 border border-slate-200 print-shadow-none flex-1">
                         <table class="w-full text-sm text-left border-collapse">
@@ -281,7 +267,6 @@
                         </table>
                     </div>
 
-                    <!-- KESIMPULAN POR BULANAN -->
                     <div class="bg-slate-50 rounded-xl shadow-sm p-6 border border-slate-200 print-shadow-none">
                         <h3 class="font-bold text-slate-800 mb-3 border-b border-slate-200 pb-2 text-sm uppercase tracking-wider flex items-center gap-2">
                             <span>📈</span> Kesimpulan Capaian Mutu POR
@@ -294,7 +279,6 @@
             </div>
         </main>
 
-        <!-- ==================== TAB 3: POA (INTERVENSI) ==================== -->
         <main id="tab-poa" class="max-w-7xl w-full mx-auto px-4 py-6 hidden main-content">
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 border-b pb-4">
                 <div><h2 class="text-2xl font-bold text-slate-800 uppercase tracking-tight">3. Plan of Action (Intervensi)</h2></div>
@@ -336,7 +320,6 @@
                 </div>
             </div>
 
-            <!-- TABEL POA -->
             <div class="overflow-x-auto w-full bg-white rounded-xl shadow-sm border border-slate-200 print-shadow-none">
                 <table class="w-full text-xs text-left border-collapse border border-slate-300">
                     <thead class="bg-slate-800 text-white text-[10px] uppercase tracking-widest">
@@ -358,9 +341,26 @@
         </main>
     </div>
 
-    <!-- SCRIPT UTAMA -->
     <script>
-        const apiKey = ""; 
+        // --- INTEGRASI DASHBOARD SEHATI AI ---
+        let apiKey = new URLSearchParams(window.location.search).get('key') || "";
+        let aiModel = new URLSearchParams(window.location.search).get('model') || "gemini-2.5-flash";
+        let systemContext = "";
+
+        window.addEventListener('message', (event) => {
+            if (!event.data || !event.data.type) return;
+            if (event.data.type === 'UPDATE_CONFIG') {
+                apiKey = event.data.key;
+                if(event.data.model) aiModel = event.data.model;
+                if(event.data.contextReference) systemContext = event.data.contextReference;
+            }
+            if (event.data.type === 'STOP_RETRY') {
+                alert("Sistem AI Dihentikan Sementara: Semua Slot API Key gagal. Periksa limit/kuota di Dashboard.");
+            }
+        });
+        window.parent.postMessage({ type: 'REQUEST_CONFIG' }, '*');
+        // --------------------------------------
+        
         let kualitasRecords = []; 
         let kuantitasRecords = []; 
         let poaRecords = [];
@@ -472,7 +472,7 @@ Pilih 'saran_pkm' dari: Sesuai PPK (Rasional), Tidak Sesuai PPK.`;
                     };
                     await new Promise(r => setTimeout(r, 1000));
                 } else {
-                    const response = await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, { 
+                    const response = await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/${aiModel}:generateContent?key=${apiKey}`, { 
                         method: 'POST', 
                         headers: { 'Content-Type': 'application/json' }, 
                         body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" }}) 
@@ -500,8 +500,10 @@ Pilih 'saran_pkm' dari: Sesuai PPK (Rasional), Tidak Sesuai PPK.`;
                     sel.classList.add('bg-green-200', 'text-green-800'); 
                     setTimeout(() => sel.classList.remove('bg-green-200', 'text-green-800'), 1500);
                 }
+                window.parent.postMessage({ type: 'API_SUCCESS' }, '*');
             } catch (e) { 
-                container.innerHTML = `<span class="text-rose-600 font-bold">Gagal AI. Cek koneksi atau jalankan secara manual.</span>`; 
+                window.parent.postMessage({ type: 'API_ERROR', code: e.message }, '*');
+                container.innerHTML = `<span class="text-rose-600 font-bold">Gagal/Limit API. Sedang memutar ke kunci cadangan... Silakan coba klik lagi dalam 3 detik.</span>`; 
             }
         }
 
@@ -625,7 +627,7 @@ Pilih 'saran_pkm' dari: Sesuai PPK (Rasional), Tidak Sesuai PPK.`;
             tbody.innerHTML = '';
             
             if (!kuantitasRecords.length) { 
-                tbody.innerHTML = `<tr id="kuantitas-empty"><td colspan="5" class="p-12 text-center text-slate-400 italic">Belum ada data indikator.</td></tr>`; 
+                tbody.innerHTML = `<tr id="kuantitas-empty"><td colspan="5" class="p-12 text-center text-slate-400 italic">Belum ada data indikator diinput.</td></tr>`; 
                 return; 
             }
             
@@ -768,7 +770,7 @@ Pilih 'saran_pkm' dari: Sesuai PPK (Rasional), Tidak Sesuai PPK.`;
                     };
                     await new Promise(r => setTimeout(r, 1000));
                 } else {
-                    const response = await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    const response = await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/${aiModel}:generateContent?key=${apiKey}`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" }})
@@ -804,9 +806,10 @@ Pilih 'saran_pkm' dari: Sesuai PPK (Rasional), Tidak Sesuai PPK.`;
                     txt.classList.add('bg-green-200', 'text-green-800');
                     setTimeout(() => txt.classList.remove('bg-green-200', 'text-green-800'), 1500);
                 }
-
+                window.parent.postMessage({ type: 'API_SUCCESS' }, '*');
             } catch (e) {
-                container.innerHTML = `<span class="text-rose-600 font-bold">Gagal terhubung ke AI. Silakan ketik detail secara manual.</span>`;
+                window.parent.postMessage({ type: 'API_ERROR', code: e.message }, '*');
+                container.innerHTML = `<span class="text-rose-600 font-bold">Gagal/Limit API. Sedang memutar ke kunci cadangan... Silakan coba klik lagi dalam 3 detik.</span>`;
             }
         }
 
