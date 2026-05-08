@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIM PPRA - Puskesmas & Klinik</title>
+    
+    <!-- Pustaka Eksternal -->
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        
+        .tab-active { border-bottom: 4px solid #0d9488; color: #0f766e; font-weight: 700; }
+        .tab-inactive { border-bottom: 4px solid transparent; color: #64748b; }
+        .tab-inactive:hover { color: #334155; border-bottom: 4px solid #e2e8f0; }
+        
+        [contenteditable]:empty:before { content: attr(data-placeholder); color: #94a3b8; font-style: italic; }
+        
+        @media print { 
+            body { background-color: white !important; } 
+            .no-print { display: none !important; } 
+            .print-shadow-none { box-shadow: none !important; border: 1px solid #e2e8f0 !important; } 
+        }
+        
+        .dot-flashing { position: relative; width: 6px; height: 6px; border-radius: 5px; background-color: #0d9488; color: #0d9488; animation: dot-flashing 1s infinite linear alternate; animation-delay: .5s; }
+        .dot-flashing::before, .dot-flashing::after { content: ''; display: inline-block; position: absolute; top: 0; }
+        .dot-flashing::before { left: -10px; width: 6px; height: 6px; border-radius: 5px; background-color: #0d9488; color: #0d9488; animation: dot-flashing 1s infinite linear alternate; animation-delay: 0s; }
+        .dot-flashing::after { left: 10px; width: 6px; height: 6px; border-radius: 5px; background-color: #0d9488; color: #0d9488; animation: dot-flashing 1s infinite linear alternate; animation-delay: 1s; }
+        @keyframes dot-flashing { 0% { background-color: #0d9488; } 50%, 100% { background-color: #ccfbf1; } }
+    </style>
+</head>
+<body class="text-slate-800 antialiased h-screen overflow-hidden flex flex-col">
+
+    <div id="main-app" class="flex flex-col h-full w-full overflow-y-auto pb-20">
+        
+        <!-- HEADER UTAMA -->
+        <header class="bg-teal-900 text-white py-6 px-4 shadow-md no-print border-b-4 border-teal-500 sticky top-0 z-40">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="flex flex-col">
+                    <h1 class="text-2xl font-extrabold text-teal-400">SIM-PPRA / POR Puskesmas</h1>
+                    <div class="flex items-center gap-2 mt-2">
+                        <input type="text" id="facility-name" class="bg-teal-800 border border-teal-700 text-xs px-2 py-1 rounded text-white outline-none focus:border-teal-400" placeholder="Nama Puskesmas/Klinik..." value="UPTD Puskesmas ">
+                    </div>
+                </div>
+                <div class="flex overflow-x-auto gap-1 bg-teal-800 p-1 rounded-lg">
+                    <button onclick="switchTab('penjelasan')" id="btn-tab-penjelasan" class="py-2 px-4 focus:outline-none transition-all tab-active text-xs font-semibold rounded hover:bg-teal-700 hover:text-white">Panduan</button>
+                    <button onclick="switchTab('kualitas')" id="btn-tab-kualitas" class="py-2 px-4 focus:outline-none transition-all tab-inactive text-xs font-semibold rounded hover:bg-teal-700 hover:text-white">1. Kesesuaian PPK</button>
+                    <button onclick="switchTab('kuantitas')" id="btn-tab-kuantitas" class="py-2 px-4 focus:outline-none transition-all tab-inactive text-xs font-semibold rounded hover:bg-teal-700 hover:text-white">2. Indikator POR</button>
+                    <button onclick="switchTab('poa')" id="btn-tab-poa" class="py-2 px-4 focus:outline-none transition-all tab-inactive text-xs font-semibold rounded hover:bg-teal-700 hover:text-white">3. Intervensi (PoA)</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- ==================== TAB 0: PENJELASAN ==================== -->
+        <main id="tab-penjelasan" class="max-w-5xl mx-auto px-4 py-8 main-content block">
+            <div class="bg-white rounded-xl shadow-md p-8 border border-slate-200">
+                <h2 class="text-2xl font-bold text-teal-800 mb-6 border-b pb-2 text-center md:text-left">Siklus Evaluasi PPRA Terpadu</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 text-center text-sm">
+                    <div class="p-4 bg-slate-50 rounded-lg border border-slate-200 relative">
+                        <span class="block text-3xl mb-2">🩺</span><h3 class="font-bold text-slate-800">1. Audit Kualitas</h3><p class="text-slate-500 mt-1 text-[11px] leading-tight">Menilai kesesuaian resep dengan saran AI otomatis.</p>
+                        <div class="hidden md:block absolute -right-3 top-1/2 transform -translate-y-1/2 text-slate-300">▶</div>
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-lg border border-slate-200 relative">
+                        <span class="block text-3xl mb-2">📊</span><h3 class="font-bold text-slate-800">2. Audit Kuantitas</h3><p class="text-slate-500 mt-1 text-[11px] leading-tight">Kalkulator otomatis konsumsi Indikator POR.</p>
+                        <div class="hidden md:block absolute -right-3 top-1/2 transform -translate-y-1/2 text-slate-300">▶</div>
+                    </div>
+                    <div class="p-4 bg-teal-50 rounded-lg border border-teal-200">
+                        <span class="block text-3xl mb-2">🎯</span><h3 class="font-bold text-teal-800">3. Intervensi (PoA)</h3><p class="text-teal-600 mt-1 text-[11px] leading-tight">Tindak lanjut edukasi, restriksi, dan perbaikan klinis.</p>
+                    </div>
+                </div>
+
+                <!-- BLOK METODE PENGAMBILAN DATA PKM/KLINIK -->
+                <div class="mb-8">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4">Metodologi & Referensi Baku Kemenkes</h3>
+                    
+                    <!-- INFO PERUBAHAN KOMPOSIT KE MANDIRI -->
+                    <div class="bg-indigo-50 border border-indigo-100 p-4 rounded-lg mb-4">
+                        <h4 class="font-bold text-indigo-800 text-xs mb-1">ℹ️ Catatan Perubahan Sistem Evaluasi (INM & e-POR)</h4>
+                        <p class="text-[11px] text-slate-700 leading-relaxed">Dahulu, evaluasi POR Puskesmas menggunakan nilai <strong>Komposit (Gabungan)</strong> di mana 4 indikator dicampur menjadi satu persentase capaian. Saat ini, sesuai pedoman INM Kemenkes terbaru, setiap indikator dinilai secara <strong>Mandiri (Terpisah)</strong> agar identifikasi masalah dan pembuatan <em>Plan of Action</em> dapat dilakukan lebih spesifik pada penyakit/resep yang bersangkutan.</p>
+                    </div>
+
+                    <!-- INFO REFERENSI KUALITAS (AI) -->
+                    <div class="bg-amber-50 border border-amber-100 p-4 rounded-lg mb-4">
+                        <h4 class="font-bold text-amber-800 text-xs mb-1">📚 Referensi Baku Standar Kualitas (PPK)</h4>
+                        <p class="text-[11px] text-slate-700 leading-relaxed">Penilaian rasionalitas peresepan dan sistem kecerdasan buatan (AI) pada aplikasi ini secara spesifik mengacu pada 3 pedoman baku dari Kementerian Kesehatan RI:</p>
+                        <ol class="list-decimal pl-5 mt-1 text-[11px] text-slate-700 font-medium">
+                            <li>Kepmenkes tentang Panduan Praktik Klinis (PPK) Bagi Dokter di Fasilitas Pelayanan Kesehatan Tingkat Pertama (FKTP).</li>
+                            <li>Pedoman Penggunaan Obat Rasional (POR) Kemenkes RI.</li>
+                            <li>Formularium Nasional (Fornas) Tingkat FKTP.</li>
+                        </ol>
+                    </div>
+
+                    <!-- CARA SAMPLING -->
+                    <div class="bg-teal-50/40 border border-teal-100 p-5 rounded-lg">
+                        <p class="text-sm font-semibold text-teal-900 mb-3">Sesuai petunjuk teknis <b>e-POR Kemenkes</b>, data indikator rasionalitas diambil dengan metode sampling harian/bulanan di ruang Farmasi.</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+                            <div>
+                                <h4 class="font-bold text-slate-700 text-xs mb-2 uppercase">1. Jumlah Sampel (Denominator)</h4>
+                                <ul class="text-[11px] text-slate-600 list-disc pl-4 space-y-1.5">
+                                    <li><strong>Minimal 25 Sampel Resep</strong> per indikator per bulan.</li>
+                                    <li>Jika total kasus dalam sebulan < 25, maka gunakan <em>Total Populasi</em> (ambil semua resep yang ada).</li>
+                                    <li><strong>Contoh:</strong> Kumpulkan 25 resep pasien dengan diagnosa ISPA. Lalu hitung (sebagai numerator), dari 25 resep tersebut, berapa yang memuat antibiotik?</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-700 text-xs mb-2 uppercase">2. Cara Penarikan Sampel</h4>
+                                <ul class="text-[11px] text-slate-600 list-disc pl-4 space-y-1.5">
+                                    <li><strong>Sampling Harian:</strong> Menarik <strong>1 resep pasien per hari</strong> dengan indikasi diagnosa tunggal (khusus untuk 3 penyakit tersebut). Jika pada hari tersebut kasus tidak ditemukan, maka pada hari berikutnya ditarik <strong>2 sampel resep</strong>, dan seterusnya.</li>
+                                    <li><strong>Retrospektif Bulanan:</strong> Mengambil tumpukan resep bulan lalu, lalu disortir secara merata (consecutive) hingga terkumpul 25 resep per diagnosis tunggal.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-teal-50 p-6 rounded-xl border-l-4 border-teal-500 space-y-4">
+                    <h4 class="font-bold text-teal-900">Adaptasi Cerdas Fasilitas:</h4>
+                    <p class="text-sm text-slate-700 leading-relaxed">Mode PUSKESMAS/KLINIK aktif. Kualitas mengevaluasi Kesesuaian dengan Pedoman Praktik Klinis. Kuantitas dirancang khusus sebagai Kertas Kerja Indikator Nasional Mutu (INM) Penggunaan Obat Rasional (POR) Kemenkes berbasis sampling, lengkap dengan Kesimpulan Akhir.</p>
+                </div>
+                <div class="mt-8 flex justify-center">
+                    <button onclick="switchTab('kualitas')" class="bg-slate-800 hover:bg-slate-900 text-white px-8 py-3 rounded-lg font-bold shadow-lg transition-all uppercase tracking-widest text-sm">Mulai Evaluasi PPRA &rarr;</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- ==================== TAB 1: KUALITAS (KESESUAIAN PPK) ==================== -->
+        <main id="tab-kualitas" class="max-w-7xl w-full mx-auto px-4 py-6 hidden main-content">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 border-b pb-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800 uppercase tracking-tight">1. Audit Kualitas Peresepan</h2>
+                    <p class="text-sm text-slate-500 italic">Evaluasi Kesesuaian Peresepan dengan Pedoman Praktik Klinis (PPK).</p>
+                </div>
+                <button onclick="downloadPPRAPDF()" class="w-full sm:w-auto bg-teal-600 hover:bg-teal-700 text-white px-5 py-2.5 text-xs font-extrabold rounded-full shadow-md transition-all flex items-center justify-center gap-2 uppercase tracking-tight">
+                    🖨️ Cetak Laporan Lengkap
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-8">
+                <!-- FORM INPUT KUALITAS -->
+                <div class="bg-white rounded-xl shadow-sm p-6 border border-slate-200 xl:col-span-1 h-fit sticky top-24 no-print">
+                    <h2 class="font-bold text-slate-800 mb-4 border-b pb-2">Entry Data Pasien (Sampling)</h2>
+                    
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">No. RM</label>
+                                <input type="text" id="kual-rm" class="w-full border border-slate-300 rounded p-2 text-sm outline-none focus:ring-2 focus:ring-teal-400">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Unit / Poli</label>
+                                <input type="text" id="kual-unit" class="w-full border border-slate-300 rounded p-2 text-sm outline-none focus:ring-2 focus:ring-teal-400">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Diagnosa</label>
+                            <input list="diag-list" id="kual-diag" class="w-full border border-slate-300 rounded p-2 text-sm outline-none focus:ring-2 focus:ring-teal-400" placeholder="Ketik bebas atau pilih diagnosa...">
+                            <datalist id="diag-list">
+                                <option value="ISPA Non-Pneumonia (Batuk Pilek)"></option>
+                                <option value="Diare Non-Spesifik"></option>
+                                <option value="Myalgia"></option>
+                                <option value="Faringitis / Tonsilitis"></option>
+                                <option value="Gigi / Gingivitis"></option>
+                            </datalist>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Obat / Antibiotik Diberikan</label>
+                            <input list="ab-list" id="kual-ab" class="w-full border border-slate-300 rounded p-2 text-sm outline-none focus:ring-2 focus:ring-teal-400" placeholder="Ketik atau pilih obat...">
+                            <datalist id="ab-list">
+                                <option value="Amoxicillin"></option>
+                                <option value="Cefadroxil"></option>
+                                <option value="Ciprofloxacin"></option>
+                                <option value="Metronidazole"></option>
+                                <option value="Paracetamol + Vit C (Tanpa AB)"></option>
+                            </datalist>
+                        </div>
+
+                        <!-- AI ASSISTANT -->
+                        <div class="mt-2">
+                            <button onclick="askAIPeresepan()" class="w-full text-xs text-teal-700 font-bold hover:text-white hover:bg-teal-600 bg-teal-100 px-3 py-2.5 rounded-lg transition-all shadow-sm flex items-center justify-center gap-2 active:scale-95">
+                                💡 Minta AI Telaah Rasionalitas (PPK)
+                            </button>
+                            <div id="ai-kualitas-container" class="hidden mt-2 p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs leading-relaxed text-slate-700 shadow-inner"></div>
+                        </div>
+
+                        <div class="space-y-3 bg-teal-50 p-4 rounded-lg border border-teal-100 mt-4">
+                            <h3 class="text-xs font-bold text-teal-800 border-b border-teal-200 pb-1 mb-2">Penetapan Rasionalitas</h3>
+                            <div>
+                                <select id="pkm-status" class="w-full border border-slate-300 rounded p-2 text-xs bg-white outline-none focus:ring-1 focus:ring-teal-400 font-medium transition-colors duration-500 cursor-pointer">
+                                    <option value="Sesuai PPK (Rasional)">Sesuai PPK (Rasional)</option>
+                                    <option value="Tidak Sesuai PPK">Tidak Sesuai PPK (Tidak Rasional)</option>
+                                </select>
+                                <p class="text-[9px] text-slate-500 mt-1">Catatan: Peresepan dievaluasi berdasarkan PPK, Pedoman POR, dan Fornas FKTP Kemenkes.</p>
+                            </div>
+                        </div>
+
+                        <button onclick="addKualitasRecord()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 rounded-lg shadow-md uppercase text-sm active:scale-95 transition-all">Simpan ke Daftar Audit</button>
+                    </div>
+                </div>
+
+                <!-- TABEL KUALITAS -->
+                <div class="xl:col-span-2 w-full">
+                    <div class="bg-white rounded-xl shadow-sm p-6 border border-slate-200 mb-6 overflow-hidden flex flex-col print-shadow-none">
+                        <table class="w-full text-sm text-left border-collapse">
+                            <thead class="bg-slate-100 text-slate-700 border-b-2 border-slate-300 text-[10px] uppercase tracking-wider">
+                                <tr>
+                                    <th class="p-3 border border-slate-200">No. RM & Poli</th>
+                                    <th class="p-3 border border-slate-200">Diagnosa</th>
+                                    <th class="p-3 border border-slate-200">Terapi (Obat)</th>
+                                    <th class="p-3 border border-slate-200 text-center font-bold bg-teal-50">Status Kesesuaian</th>
+                                    <th class="p-3 border border-slate-200 text-center no-print">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="kualitas-table-body" class="divide-y divide-slate-200">
+                                <tr id="kualitas-empty"><td colspan="5" class="p-12 text-center text-slate-400 italic">Belum ada resep yang diaudit.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ==================== TAB 2: KUANTITAS (INDIKATOR POR KEMENKES) ==================== -->
+        <main id="tab-kuantitas" class="max-w-7xl w-full mx-auto px-4 py-6 hidden main-content">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 border-b pb-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800 uppercase tracking-tight">2. Audit Indikator Mutu POR</h2>
+                    <p class="text-sm text-slate-500 italic">Kertas Kerja Penggunaan Obat Rasional (POR) Kemenkes via Sampling.</p>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- FORM INPUT KUANTITAS -->
+                <div class="bg-white rounded-xl shadow-sm p-6 border border-slate-200 h-fit no-print">
+                    <h2 class="font-bold text-slate-800 mb-4 border-b pb-2">Kertas Kerja Bulanan</h2>
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-2 gap-2">
+                            <div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Bulan/Tahun</label><input type="month" id="kuan-bulan" class="w-full border border-slate-300 rounded p-2 text-sm outline-none focus:ring-2 focus:ring-teal-400"></div>
+                            <div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Poli/Unit</label><input type="text" id="kuan-unit" class="w-full border border-slate-300 rounded p-2 text-sm outline-none focus:ring-2 focus:ring-teal-400" placeholder="Semua Poli"></div>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Pilih Indikator POR</label>
+                            <select id="pkm-por-type" class="w-full border border-slate-300 rounded p-2 text-sm outline-none focus:ring-2 focus:ring-teal-400 font-semibold text-teal-800 cursor-pointer" onchange="updatePORLabels()">
+                                <option value="ispa">1. Peresepan AB pd ISPA Non-Pneumonia</option>
+                                <option value="diare">2. Peresepan AB pd Diare Non-Spesifik</option>
+                                <option value="myalgia">3. Peresepan Injeksi pd Myalgia</option>
+                                <option value="rerata">4. Rerata Item Obat per Resep</option>
+                            </select>
+                        </div>
+                        <div class="space-y-3 bg-teal-50 p-4 rounded-lg border border-teal-100">
+                            <div><label id="lbl-por-num" class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Numerator (Jumlah Diberi AB)</label><input type="number" id="por-num" class="w-full border border-slate-300 rounded p-1.5 text-sm outline-none focus:ring-1 focus:ring-teal-400" placeholder="Masukkan jumlah..."></div>
+                            <div><label id="lbl-por-den" class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Denominator (Total Sampel Evaluasi)</label><input type="number" id="por-den" class="w-full border border-slate-300 rounded p-1.5 text-sm outline-none focus:ring-1 focus:ring-teal-400" placeholder="Min. Target: 25 Lembar"></div>
+                            <div class="pt-2 border-t border-teal-200"><p id="lbl-por-target" class="text-[10px] font-bold text-slate-500 italic">Target Kemenkes: ≤ 20%</p></div>
+                        </div>
+                        <button onclick="addKuantitasRecord()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 rounded-lg shadow-md uppercase text-sm active:scale-95 transition-all">Hitung & Simpan Data</button>
+                    </div>
+                </div>
+                
+                <!-- TABEL KUANTITAS & KESIMPULAN -->
+                <div class="md:col-span-2 w-full flex flex-col gap-6">
+                    <div class="bg-white rounded-xl shadow-sm p-6 border border-slate-200 print-shadow-none flex-1">
+                        <table class="w-full text-sm text-left border-collapse">
+                            <thead class="bg-slate-100 text-slate-700 border-b-2 border-slate-300 text-[10px] uppercase tracking-wider">
+                                <tr>
+                                    <th class="p-3 border border-slate-200">Periode & Unit</th>
+                                    <th class="p-3 border border-slate-200">Indikator POR Kemenkes</th>
+                                    <th class="p-3 border border-slate-200">Data Sampel</th>
+                                    <th class="p-3 border border-slate-200 text-center font-bold bg-teal-50">Capaian Akhir</th>
+                                    <th class="p-3 border border-slate-200 text-center no-print">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="kuantitas-table-body" class="divide-y divide-slate-200">
+                                <tr id="kuantitas-empty"><td colspan="5" class="p-12 text-center text-slate-400 italic">Belum ada data indikator diinput.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- KESIMPULAN POR BULANAN -->
+                    <div class="bg-slate-50 rounded-xl shadow-sm p-6 border border-slate-200 print-shadow-none">
+                        <h3 class="font-bold text-slate-800 mb-3 border-b border-slate-200 pb-2 text-sm uppercase tracking-wider flex items-center gap-2">
+                            <span>📈</span> Kesimpulan Capaian Mutu POR
+                        </h3>
+                        <div id="kesimpulan-por-container">
+                            <p class="text-xs text-slate-500 italic text-center py-4">Belum ada data yang cukup untuk ditarik kesimpulan. Silakan input indikator di atas.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ==================== TAB 3: POA (INTERVENSI) ==================== -->
+        <main id="tab-poa" class="max-w-7xl w-full mx-auto px-4 py-6 hidden main-content">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 border-b pb-4">
+                <div><h2 class="text-2xl font-bold text-slate-800 uppercase tracking-tight">3. Plan of Action (Intervensi)</h2></div>
+            </div>
+            
+            <div class="bg-teal-50 border-l-4 border-teal-500 rounded-xl shadow-sm p-6 mb-6 no-print">
+                <h3 class="text-sm font-bold text-teal-800 mb-3">Tarik Temuan Audit Bermasalah</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Pilih Temuan dari Tab 1 & 2</label>
+                            <select id="poa-masalah-select" class="w-full border border-slate-300 rounded p-2 text-sm bg-white outline-none cursor-pointer shadow-sm focus:ring-1 focus:ring-teal-400" onchange="checkPoAMasalah()">
+                                <option value="">-- Pilih Temuan Audit --</option>
+                                <option value="Kustom" class="font-bold text-teal-700">➜ Ketik Manual Temuan Lainnya...</option>
+                            </select>
+                            <input type="text" id="poa-masalah-custom" class="w-full border border-slate-300 rounded p-2 text-sm bg-white outline-none mt-2 hidden focus:ring-1 focus:ring-teal-400" placeholder="Ketik temuan manual di sini...">
+                        </div>
+                        <button onclick="askAIPoA()" class="w-full text-xs text-teal-700 font-bold hover:text-white hover:bg-teal-600 bg-teal-100 px-3 py-2.5 rounded-lg transition-all shadow-sm flex items-center justify-center gap-2 active:scale-95">
+                            💡 Minta Saran Intervensi & Detail Tindakan (AI)
+                        </button>
+                        <div id="ai-poa-container" class="hidden p-3 bg-white border border-teal-100 rounded-lg text-xs leading-relaxed text-slate-700 shadow-sm"></div>
+                    </div>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Jenis Intervensi Mutu</label>
+                            <select id="poa-intervensi" class="w-full border border-slate-300 rounded p-2 text-sm bg-white outline-none shadow-sm transition-colors duration-500 cursor-pointer focus:ring-1 focus:ring-teal-400">
+                                <option value="Edukasi & Pelatihan">Edukasi & Pelatihan Berkelanjutan</option>
+                                <option value="Audit & Umpan Balik">Audit & Umpan Balik Klinis (Feedback)</option>
+                                <option value="Intervensi Administratif">Intervensi Administratif / Kebijakan</option>
+                                <option value="Sistem & Fasilitas">Perbaikan Sistem / Fasilitas</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Saran / Detail Tindakan</label>
+                            <textarea id="poa-detail" rows="2" class="w-full border border-slate-300 rounded p-2 text-sm bg-white outline-none shadow-sm transition-colors duration-500 focus:ring-1 focus:ring-teal-400" placeholder="Ketik manual atau klik AI di samping untuk saran..."></textarea>
+                        </div>
+                        <button onclick="addPoARecord()" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 rounded shadow-md uppercase text-sm mt-2 transition-all active:scale-95">Simpan ke PoA</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABEL POA -->
+            <div class="overflow-x-auto w-full bg-white rounded-xl shadow-sm border border-slate-200 print-shadow-none">
+                <table class="w-full text-xs text-left border-collapse border border-slate-300">
+                    <thead class="bg-slate-800 text-white text-[10px] uppercase tracking-widest">
+                        <tr>
+                            <th class="p-3 border border-slate-600 w-48">Masalah / Temuan Audit Terpilih</th>
+                            <th class="p-3 border border-slate-600 w-32">Intervensi Mutu</th>
+                            <th class="p-3 border border-slate-600 min-w-[200px]">Detail Tindakan (Catatan)</th>
+                            <th class="p-3 border border-slate-600 w-32">Target Waktu</th>
+                            <th class="p-3 border border-slate-600 w-32">PIC Pelaksana</th>
+                            <th class="p-3 border border-slate-600 w-32 text-center">Status</th>
+                            <th class="p-3 border border-slate-600 text-center no-print w-16">Hapus</th>
+                        </tr>
+                    </thead>
+                    <tbody id="poa-table-body" class="divide-y divide-slate-200 bg-white">
+                        <tr id="poa-empty"><td colspan="7" class="p-12 text-center text-slate-400 italic">Lembar PoA kosong.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- SCRIPT UTAMA -->
+    <script>
+        const apiKey = ""; 
+        let kualitasRecords = []; 
+        let kuantitasRecords = []; 
+        let poaRecords = [];
+        
+        function escapeJS(str) { 
+            if (!str) return '';
+            return String(str)
+                .replace(/\\/g, '\\\\')
+                .replace(/'/g, "\\'")
+                .replace(/"/g, '&quot;')
+                .replace(/\n/g, '\\n')
+                .replace(/\r/g, ''); 
+        }
+
+        function cleanJSON(text) { 
+            if (!text) return '';
+            return text.replace(new RegExp('```json', 'gi'), '').replace(new RegExp('```', 'g'), '').trim(); 
+        }
+
+        async function fetchWithRetry(url, options, retries = 5, backoff = 1000) {
+            for (let i = 0; i < retries; i++) {
+                try { 
+                    const res = await fetch(url, options); 
+                    if (res.ok) return res; 
+                } catch (e) {}
+                await new Promise(r => setTimeout(r, backoff * Math.pow(2, i)));
+            } 
+            throw new Error("Gagal API");
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('main.main-content').forEach(m => m.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            ['btn-tab-penjelasan', 'btn-tab-kualitas', 'btn-tab-kuantitas', 'btn-tab-poa'].forEach(b => {
+                const el = document.getElementById(b);
+                if (el) { 
+                    el.className = (b === `btn-tab-${tabId}`) 
+                    ? 'py-2 px-4 focus:outline-none transition-all tab-active text-xs font-bold rounded hover:bg-teal-700 hover:text-white' 
+                    : 'py-2 px-4 focus:outline-none transition-all tab-inactive text-xs font-semibold rounded hover:bg-teal-700 hover:text-white'; 
+                }
+            });
+            window.scrollTo(0,0);
+        }
+
+        function refreshPoATemuan() {
+            const select = document.getElementById('poa-masalah-select');
+            if(!select) return;
+            let html = `<option value="">-- Pilih Temuan Audit Bermasalah --</option>`;
+            
+            kualitasRecords.forEach(r => {
+                if(r.kategori.includes("Tidak Sesuai")) {
+                    html += `<option value="[Kualitas] RM ${r.rm} (${r.diag}) - ${r.kategori}">[Kualitas] RM ${r.rm} - ${r.kategori}</option>`;
+                }
+            });
+            
+            kuantitasRecords.forEach(r => {
+                if(r.color.includes("rose")) {
+                    html += `<option value="[Indikator POR] ${r.bulan} ${r.unit} - ${r.ab} (${r.hasil})">[POR] ${r.unit} - Over Target (${r.hasil})</option>`;
+                }
+            });
+            
+            html += `<option value="Kustom" class="font-bold text-teal-700">➜ Ketik Manual Temuan Lainnya...</option>`;
+            select.innerHTML = html;
+            checkPoAMasalah();
+        }
+
+        function checkPoAMasalah() {
+            const customInput = document.getElementById('poa-masalah-custom');
+            const select = document.getElementById('poa-masalah-select');
+            if (select.value === 'Kustom') {
+                customInput.classList.remove('hidden');
+            } else {
+                customInput.classList.add('hidden');
+            }
+        }
+
+        // ===================================================================
+        // PERBAIKAN: AI PERESEPAN DENGAN SABUK PENGAMAN (SAFETY PROMPT)
+        // ===================================================================
+        async function askAIPeresepan() {
+            const diag = document.getElementById('kual-diag').value;
+            const ab = document.getElementById('kual-ab').value;
+            if(!diag || !ab) { alert("Isi Diagnosa dan Obat!"); return; }
+            
+            const container = document.getElementById('ai-kualitas-container');
+            container.classList.remove('hidden');
+            container.innerHTML = `<div class="flex items-center gap-2"><div class="dot-flashing !bg-teal-500 before:!bg-teal-500 after:!bg-teal-500"></div> <span class="animate-pulse font-bold text-teal-700">Menganalisis Referensi PPK Kemenkes...</span></div>`;
+            
+            // Safety Prompt ditambahkan agar AI tidak halusinasi saat user ketik ngawur
+            const prompt = `Evaluasi peresepan FKTP/Puskesmas berikut ini berdasarkan 3 standar Kemenkes RI: 1) Panduan Praktik Klinis (PPK) Dokter di FKTP, 2) Pedoman Penggunaan Obat Rasional (POR), dan 3) Formularium Nasional (Fornas) FKTP.
+Catatan Penting: Jika Diagnosa atau Obat berupa singkatan, typo, sinonim paten, atau bahasa awam (misal "amox", "puyer", "batuk"), terjemahkan ke istilah medis yang paling mendekati. Namun, JIKA input berupa teks acak/ngawur (misal "asdfgh"), nyatakan dengan tegas di analisis bahwa data tidak jelas/bukan istilah medis, lalu pilih saran 'Tidak Sesuai PPK'.
+
+Diagnosa: ${diag}
+Obat: ${ab}
+
+Keluarkan HANYA JSON: 
+{
+  "analisis": "penjelasan klinis rujukan standar Kemenkes...", 
+  "saran_pkm": "Tidak Sesuai PPK"
+}
+Pilih 'saran_pkm' dari: Sesuai PPK (Rasional), Tidak Sesuai PPK.`;
+            
+            try {
+                let jsonResult = null;
+                if(!apiKey) {
+                    jsonResult = { 
+                        analisis: "Berdasarkan Pedoman POR Kemenkes dan PPK FKTP, pemberian antibiotik pada kasus tanpa indikasi infeksi bakteri (seperti ISPA non-pneumonia) tidak direkomendasikan.", 
+                        saran_pkm: "Tidak Sesuai PPK" 
+                    };
+                    await new Promise(r => setTimeout(r, 1000));
+                } else {
+                    const response = await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, { 
+                        method: 'POST', 
+                        headers: { 'Content-Type': 'application/json' }, 
+                        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" }}) 
+                    });
+                    const data = await response.json(); 
+                    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if(!text) throw new Error("No data");
+                    jsonResult = JSON.parse(cleanJSON(text));
+                }
+                
+                container.innerHTML = `<p class="font-bold text-teal-800 mb-1">Analisis AI (Rujukan Kemenkes):</p>${jsonResult.analisis}`;
+                
+                if(jsonResult.saran_pkm) {
+                    const sel = document.getElementById('pkm-status');
+                    const aiSaran = jsonResult.saran_pkm.toLowerCase();
+                    
+                    for(let i=0; i<sel.options.length; i++) {
+                        const optVal = sel.options[i].value.toLowerCase();
+                        if (optVal.includes(aiSaran) || aiSaran.includes(optVal.split(' (')[0])) {
+                            sel.selectedIndex = i;
+                            break;
+                        }
+                    }
+                    
+                    sel.classList.add('bg-green-200', 'text-green-800'); 
+                    setTimeout(() => sel.classList.remove('bg-green-200', 'text-green-800'), 1500);
+                }
+            } catch (e) { 
+                container.innerHTML = `<span class="text-rose-600 font-bold">Gagal AI. Cek koneksi atau jalankan secara manual.</span>`; 
+            }
+        }
+
+        function addKualitasRecord() {
+            const rm = document.getElementById('kual-rm').value || '-';
+            const unit = document.getElementById('kual-unit').value || '-';
+            const diag = document.getElementById('kual-diag').value;
+            const ab = document.getElementById('kual-ab').value;
+            
+            if(!diag || !ab) { alert("Isi Diagnosa dan Obat!"); return; }
+            
+            const kategori = document.getElementById('pkm-status').value;
+            let colorClass = kategori.includes("Sesuai PPK") && !kategori.includes("Tidak") ? "bg-teal-100 text-teal-800" : "bg-rose-500 text-white";
+            
+            kualitasRecords.push({ id: Date.now(), rm, unit, diag, ab, kategori, colorClass });
+            
+            document.getElementById('kual-diag').value = ''; 
+            document.getElementById('kual-ab').value = '';
+            document.getElementById('ai-kualitas-container').classList.add('hidden');
+            
+            renderKualitasTable(); 
+            refreshPoATemuan();
+        }
+
+        function renderKualitasTable() {
+            const tbody = document.getElementById('kualitas-table-body'); 
+            tbody.innerHTML = '';
+            
+            if (!kualitasRecords.length) { 
+                tbody.innerHTML = `<tr id="kualitas-empty"><td colspan="5" class="p-12 text-center text-slate-400 italic">Belum ada resep diaudit.</td></tr>`; 
+                return; 
+            }
+            
+            kualitasRecords.forEach(r => {
+                tbody.innerHTML += `
+                    <tr class="text-[11px] border-b border-slate-200">
+                        <td class="p-3">
+                            <span class="font-bold block">${r.rm}</span>
+                            <span class="text-[9px] text-slate-500">${r.unit}</span>
+                        </td>
+                        <td class="p-3 font-medium">${r.diag}</td>
+                        <td class="p-3 italic text-teal-700 font-bold">${r.ab}</td>
+                        <td class="p-3 text-center">
+                            <span class="px-2 py-1 rounded text-[10px] font-bold ${r.colorClass}">${r.kategori}</span>
+                        </td>
+                        <td class="p-3 text-center no-print">
+                            <button onclick="deleteKualitas(${r.id})" class="text-rose-500 font-bold hover:underline">Hapus</button>
+                        </td>
+                    </tr>`;
+            });
+        }
+        function deleteKualitas(id) { 
+            kualitasRecords = kualitasRecords.filter(r => r.id !== id); 
+            renderKualitasTable(); 
+            refreshPoATemuan(); 
+        }
+
+        function updatePORLabels() {
+            const type = document.getElementById('pkm-por-type').value;
+            const lbN = document.getElementById('lbl-por-num'); 
+            const lbD = document.getElementById('lbl-por-den'); 
+            const lbT = document.getElementById('lbl-por-target');
+            
+            if(type === 'ispa') { 
+                lbN.innerText = 'Jumlah AB pada ISPA'; 
+                lbD.innerText = 'Total Sampel Resep ISPA'; 
+                lbT.innerText = 'Target Kemenkes: ≤ 20%'; 
+            } else if(type === 'diare') { 
+                lbN.innerText = 'Jumlah AB pada Diare'; 
+                lbD.innerText = 'Total Sampel Resep Diare'; 
+                lbT.innerText = 'Target Kemenkes: ≤ 8%'; 
+            } else if(type === 'myalgia') { 
+                lbN.innerText = 'Jumlah Injeksi pada Myalgia'; 
+                lbD.innerText = 'Total Sampel Resep Myalgia'; 
+                lbT.innerText = 'Target Kemenkes: ≤ 1%'; 
+            } else { 
+                lbN.innerText = 'Total Item Obat Diresepkan'; 
+                lbD.innerText = 'Total Sampel Lembar Resep'; 
+                lbT.innerText = 'Target Kemenkes: ≤ 2.6 Item/Resep'; 
+            }
+        }
+
+        function addKuantitasRecord() {
+            const bulan = document.getElementById('kuan-bulan').value || '-'; 
+            const unit = document.getElementById('kuan-unit').value || 'Semua Unit';
+            const type = document.getElementById('pkm-por-type').value;
+            const num = parseFloat(document.getElementById('por-num').value); 
+            const den = parseFloat(document.getElementById('por-den').value);
+            
+            if(isNaN(num) || isNaN(den) || den <= 0) { 
+                alert("Isi Data Sampel secara valid!"); return; 
+            }
+
+            let ab="", ket="", hasil="", color="", isAman=false;
+
+            if(type === 'ispa') { 
+                const pct = Math.round((num/den)*100); 
+                ab = 'POR ISPA Non-Pneumonia'; ket = `Num: ${num} / Sampel: ${den}`; hasil = pct + '%'; isAman = pct <= 20; 
+            } else if(type === 'diare') { 
+                const pct = Math.round((num/den)*100); 
+                ab = 'POR Diare Non-Spesifik'; ket = `Num: ${num} / Sampel: ${den}`; hasil = pct + '%'; isAman = pct <= 8; 
+            } else if(type === 'myalgia') { 
+                const pct = Math.round((num/den)*100); 
+                ab = 'POR Myalgia (Injeksi)'; ket = `Num: ${num} / Sampel: ${den}`; hasil = pct + '%'; isAman = pct <= 1; 
+            } else { 
+                const rr = (num/den).toFixed(1); 
+                ab = 'Rerata Item Obat'; ket = `Tot Obat: ${num} / Resep: ${den}`; hasil = rr + ' Item'; isAman = rr <= 2.6; 
+            }
+
+            color = isAman ? "bg-teal-100 text-teal-800 font-bold" : "bg-rose-500 text-white font-bold animate-pulse shadow-sm";
+            kuantitasRecords.push({ id: Date.now(), bulan, unit, ab, ket, hasil, color });
+            
+            document.getElementById('por-num').value = ''; 
+            renderKuantitasTable(); 
+            refreshPoATemuan();
+            updateKesimpulanPOR(); // UPDATE KESIMPULAN
+        }
+
+        function renderKuantitasTable() {
+            const tbody = document.getElementById('kuantitas-table-body'); 
+            tbody.innerHTML = '';
+            
+            if (!kuantitasRecords.length) { 
+                tbody.innerHTML = `<tr id="kuantitas-empty"><td colspan="5" class="p-12 text-center text-slate-400 italic">Belum ada data indikator.</td></tr>`; 
+                return; 
+            }
+            
+            kuantitasRecords.forEach(r => {
+                tbody.innerHTML += `
+                    <tr class="text-[11px] border-b border-slate-200">
+                        <td class="p-3">
+                            <span class="font-bold block">${r.bulan}</span>
+                            <span class="text-[9px] text-slate-500">${r.unit}</span>
+                        </td>
+                        <td class="p-3 font-bold text-teal-700">${r.ab}</td>
+                        <td class="p-3 text-[10px] text-slate-500">${r.ket}</td>
+                        <td class="p-3 text-center">
+                            <span class="px-3 py-1.5 rounded-sm ${r.color} text-[11px]">${r.hasil}</span>
+                        </td>
+                        <td class="p-3 text-center no-print">
+                            <button onclick="deleteKuantitas(${r.id})" class="text-rose-500 font-bold hover:underline">Hapus</button>
+                        </td>
+                    </tr>`;
+            });
+        }
+        
+        function deleteKuantitas(id) { 
+            kuantitasRecords = kuantitasRecords.filter(r => r.id !== id); 
+            renderKuantitasTable(); 
+            refreshPoATemuan(); 
+            updateKesimpulanPOR(); // UPDATE KESIMPULAN
+        }
+
+        // ===================================================================
+        // FUNGSI BARU: KESIMPULAN POR BULANAN
+        // ===================================================================
+        function updateKesimpulanPOR() {
+            const container = document.getElementById('kesimpulan-por-container');
+            
+            if (kuantitasRecords.length === 0) {
+                container.innerHTML = '<p class="text-xs text-slate-500 italic text-center py-4">Belum ada data yang cukup untuk ditarik kesimpulan. Silakan input indikator di atas.</p>';
+                return;
+            }
+
+            let html = '<div class="space-y-4">';
+            
+            // Mengelompokkan data berdasarkan Bulan
+            const groupedByBulan = {};
+            kuantitasRecords.forEach(r => {
+                if (!groupedByBulan[r.bulan]) groupedByBulan[r.bulan] = [];
+                groupedByBulan[r.bulan].push(r);
+            });
+
+            // Membuat Kartu Kesimpulan untuk tiap bulan
+            for (const [bulan, records] of Object.entries(groupedByBulan)) {
+                let allGreen = true;
+                let detailHtml = `<ul class="text-xs space-y-2 mt-3 mb-4">`;
+                
+                records.forEach(r => {
+                    const isRed = r.color.includes('rose');
+                    if (isRed) allGreen = false;
+                    
+                    let icon = isRed ? '❌ <span class="text-rose-600 font-bold">Melebihi Target</span>' : '✅ <span class="text-teal-600 font-bold">Aman</span>';
+                    detailHtml += `
+                        <li class="flex justify-between items-center bg-slate-50 p-2 rounded border border-slate-100">
+                            <span><b>${r.ab}</b> (Capaian: ${r.hasil})</span>
+                            <span>${icon}</span>
+                        </li>`;
+                });
+                detailHtml += `</ul>`;
+
+                let kesimpulanText = "";
+                let kesimpulanColor = "";
+                
+                if (allGreen) {
+                    kesimpulanText = "✨ PENGGUNAAN OBAT RASIONAL (POR) TERCAPAI SESUAI STANDAR KEMENKES ✨";
+                    kesimpulanColor = "text-teal-700 bg-teal-100 border-teal-300";
+                } else {
+                    kesimpulanText = "⚠️ POR BELUM TERCAPAI (TERDAPAT INDIKATOR MERAH YANG MEMBUTUHKAN INTERVENSI/POA)";
+                    kesimpulanColor = "text-rose-700 bg-rose-100 border-rose-300";
+                }
+
+                html += `
+                <div class="p-5 border rounded-xl bg-white shadow-sm">
+                    <h4 class="font-bold text-slate-800 text-sm border-b pb-2">Periode Audit: <span class="text-teal-600">${bulan === '-' ? 'Tidak Ditentukan' : bulan}</span></h4>
+                    ${detailHtml}
+                    <div class="p-3 rounded-lg border ${kesimpulanColor} text-xs font-black text-center tracking-wide">
+                        ${kesimpulanText}
+                    </div>
+                </div>`;
+            }
+            
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        // ===================================================================
+        // LOGIKA BARU: AI POA (KATEGORI INTERVENSI STANDAR AMS)
+        // ===================================================================
+        async function askAIPoA() {
+            const selectEl = document.getElementById('poa-masalah-select');
+            let masalah = selectEl.value === 'Kustom' ? document.getElementById('poa-masalah-custom').value : selectEl.value;
+
+            if(!masalah) { alert("Pilih atau ketik temuan audit terlebih dahulu!"); return; }
+
+            const container = document.getElementById('ai-poa-container');
+            container.classList.remove('hidden');
+            container.innerHTML = `<div class="flex items-center gap-2"><div class="dot-flashing !bg-teal-500 before:!bg-teal-500 after:!bg-teal-500"></div> <span class="animate-pulse font-bold text-teal-700">AI merumuskan rekomendasi intervensi...</span></div>`;
+
+            const prompt = `Saya memiliki temuan masalah pada Program Penggunaan Obat Rasional (POR) di Puskesmas / FKTP:\nMasalah: "${masalah}"\n\nBerikan rekomendasi intervensi perbaikan mutu klinis yang profesional. Keluarkan hasil HANYA dalam format JSON dengan skema:\n{\n  "alasan": "alasan pemilihan intervensi",\n  "jenis_intervensi": "pilih salah satu dari: Edukasi & Pelatihan, Audit & Umpan Balik, Intervensi Administratif, Sistem & Fasilitas",\n  "detail_tindakan": "tindakan spesifik dan langkah-langkahnya (maksimal 2 kalimat)"\n}`;
+
+            try {
+                let jsonResult = null;
+                
+                if(!apiKey) {
+                    let jenis = "Edukasi & Pelatihan";
+                    let alasan = "Ketidaksesuaian peresepan dengan PPK seringkali disebabkan oleh kurangnya kesadaran/pemahaman dokter terhadap pedoman terbaru.";
+                    let detail = "Lakukan sosialisasi ulang PPK Puskesmas kepada seluruh tenaga medis, khususnya terkait pedoman pemberian antibiotik.";
+
+                    const masalahLower = masalah.toLowerCase();
+                    
+                    if (masalahLower.includes("berulang") || masalahLower.includes("kepatuhan")) {
+                        jenis = "Audit & Umpan Balik";
+                        alasan = "Masalah rasionalitas memerlukan pendekatan koreksi secara personal ke pembuat resep.";
+                        detail = "Berikan umpan balik (feedback klinis) secara profesional kepada dokter yang bersangkutan dengan membawa data bukti resep yang tidak rasional.";
+                    } else if (masalahLower.includes("ispa") || masalahLower.includes("diare")) {
+                        jenis = "Edukasi & Pelatihan";
+                        alasan = "Peresepan antibiotik tinggi pada ISPA/Diare menunjukkan kebiasaan defensif medis.";
+                        detail = "Pasang poster edukasi 'Bijak Gunakan Antibiotik' di poli dan adakan diskusi klinis internal bahwa ISPA/Diare umumnya adalah self-limiting disease oleh virus.";
+                    } else if (masalahLower.includes("rerata") || masalahLower.includes("sistem")) {
+                        jenis = "Sistem & Fasilitas";
+                        alasan = "Rerata item obat (polifarmasi) yang tinggi perlu dicegah langsung dari sistem pelayanan (screening otomatis).";
+                        detail = "Tingkatkan intensitas telaah resep di loket farmasi dan optimalkan peringatan (alert) pada rekam medis elektronik (RME) untuk mencegah polifarmasi.";
+                    } else if (masalahLower.includes("kebijakan") || masalahLower.includes("aturan")) {
+                        jenis = "Intervensi Administratif";
+                        alasan = "Dibutuhkan regulasi tingkat manajemen untuk membatasi peresepan antibiotik bebas.";
+                        detail = "Usulkan pembuatan SK Kepala Puskesmas terkait restriksi pemberian antibiotik lini kedua dan wajibkan validasi tambahan oleh apoteker.";
+                    }
+
+                    jsonResult = {
+                        alasan: alasan + " (Mode Simulasi Tanpa API Key)",
+                        jenis_intervensi: jenis,
+                        detail_tindakan: detail
+                    };
+                    await new Promise(r => setTimeout(r, 1000));
+                } else {
+                    const response = await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" }})
+                    });
+                    const data = await response.json();
+                    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if(!text) throw new Error("No data");
+                    jsonResult = JSON.parse(cleanJSON(text));
+                }
+
+                container.innerHTML = `<p class="font-bold text-teal-800 mb-1">Analisis AI:</p><p>${jsonResult.alasan}</p>`;
+
+                if(jsonResult.jenis_intervensi) {
+                    const sel = document.getElementById('poa-intervensi');
+                    const aiIntv = jsonResult.jenis_intervensi.toLowerCase();
+                    
+                    for (let i = 0; i < sel.options.length; i++) {
+                        const optVal = sel.options[i].value.toLowerCase();
+                        // Fuzzy Match yang lebih fleksibel untuk kategori baru
+                        if (optVal.includes(aiIntv) || aiIntv.includes(optVal.split(' &')[0])) {
+                            sel.selectedIndex = i;
+                            break;
+                        }
+                    }
+                    
+                    sel.classList.add('bg-green-200', 'text-green-800');
+                    setTimeout(() => sel.classList.remove('bg-green-200', 'text-green-800'), 1500);
+                }
+
+                if(jsonResult.detail_tindakan) {
+                    const txt = document.getElementById('poa-detail');
+                    txt.value = jsonResult.detail_tindakan;
+                    txt.classList.add('bg-green-200', 'text-green-800');
+                    setTimeout(() => txt.classList.remove('bg-green-200', 'text-green-800'), 1500);
+                }
+
+            } catch (e) {
+                container.innerHTML = `<span class="text-rose-600 font-bold">Gagal terhubung ke AI. Silakan ketik detail secara manual.</span>`;
+            }
+        }
+
+        function addPoARecord() {
+            const selectEl = document.getElementById('poa-masalah-select');
+            let masalah = selectEl.value === 'Kustom' ? document.getElementById('poa-masalah-custom').value : selectEl.value;
+            
+            if(!masalah) { alert("Pilih temuan audit!"); return; }
+            
+            const intervensi = document.getElementById('poa-intervensi').value;
+            const detail = document.getElementById('poa-detail').value;
+            
+            poaRecords.push({ id: Date.now(), masalah, intervensi, detail });
+            
+            selectEl.value = ""; 
+            document.getElementById('poa-masalah-custom').value = ''; 
+            document.getElementById('poa-masalah-custom').classList.add('hidden');
+            document.getElementById('poa-detail').value = '';
+            document.getElementById('ai-poa-container').classList.add('hidden');
+            
+            renderPoATable();
+        }
+
+        function renderPoATable() {
+            const tbody = document.getElementById('poa-table-body'); 
+            tbody.innerHTML = '';
+            
+            if (!poaRecords.length) { 
+                tbody.innerHTML = `<tr id="poa-empty"><td colspan="7" class="p-12 text-center text-slate-400 italic">Lembar PoA kosong.</td></tr>`; 
+                return; 
+            }
+            
+            poaRecords.forEach(r => {
+                tbody.innerHTML += `
+                    <tr class="text-[11px] border-b border-slate-200">
+                        <td class="p-3 bg-slate-50 font-bold text-slate-700">${r.masalah}</td>
+                        <td class="p-3 font-bold text-teal-600 text-center">${r.intervensi}</td>
+                        <td class="p-3 contenteditable outline-none bg-teal-50/30" contenteditable="true" data-placeholder="Ketik detail...">${escapeJS(r.detail)}</td>
+                        <td class="p-3 contenteditable outline-none text-center bg-teal-50/30" contenteditable="true" data-placeholder="Bulan/Tgl"></td>
+                        <td class="p-3 contenteditable outline-none text-center bg-teal-50/30" contenteditable="true" data-placeholder="Nama PIC"></td>
+                        <td class="p-3 text-center">
+                            <select class="outline-none font-bold text-slate-600 bg-transparent cursor-pointer">
+                                <option>Open</option>
+                                <option>Done</option>
+                            </select>
+                        </td>
+                        <td class="p-3 text-center no-print">
+                            <button onclick="deletePoA(${r.id})" class="text-rose-500 font-bold hover:underline">Hapus</button>
+                        </td>
+                    </tr>`;
+            });
+        }
+
+        function deletePoA(id) { 
+            poaRecords = poaRecords.filter(r => r.id !== id); 
+            renderPoATable(); 
+        }
+
+        function downloadPPRAPDF() {
+            const btn = document.querySelector('button[onclick="downloadPPRAPDF()"]'); 
+            const orig = btn.innerHTML;
+            btn.innerHTML = `Menyusun PDF...`; 
+            btn.disabled = true;
+            
+            const facName = document.getElementById('facility-name').value || "PUSKESMAS / KLINIK";
+            
+            let html = `
+                <div style="text-align:center; border-bottom:3px solid black; padding-bottom:10px; margin-bottom:20px;">
+                    <h1 style="font-size:16pt; font-weight:bold; margin:0; text-transform:uppercase;">${facName}</h1>
+                    <h2 style="font-size:12pt; font-weight:bold; margin:5px 0;">TIM MUTU & PROGRAM POR PUSKESMAS</h2>
+                    <p style="font-size:10pt; font-style:italic; margin:0;">Laporan Audit Kualitas, Indikator Kuantitas (POR), dan Plan of Action</p>
+                </div>
+            `;
+            
+            html += `<h3 style="font-size:11pt; font-weight:bold;">1. AUDIT KUALITAS (KESESUAIAN PPK)</h3>
+                     <table border="1" style="width:100%; border-collapse:collapse; font-size:9pt; margin-bottom:20px;">
+                        <tr style="background:#f0f0f0;">
+                            <th style="padding:6px; width:5%;">No</th>
+                            <th style="padding:6px; width:20%;">RM/Poli</th>
+                            <th style="padding:6px; width:30%;">Diagnosa</th>
+                            <th style="padding:6px; width:25%;">Terapi Obat</th>
+                            <th style="padding:6px; width:20%;">Status Kesesuaian</th>
+                        </tr>`;
+            
+            if(kualitasRecords.length === 0) {
+                html += `<tr><td colspan="5" style="padding:10px; text-align:center;">Belum ada data audit kualitas.</td></tr>`;
+            } else {
+                kualitasRecords.forEach((r,i) => {
+                    html += `<tr>
+                        <td style="text-align:center; padding:6px;">${i+1}</td>
+                        <td style="padding:6px;">${r.rm}/${r.unit}</td>
+                        <td style="padding:6px;">${r.diag}</td>
+                        <td style="padding:6px;">${r.ab}</td>
+                        <td style="text-align:center; padding:6px; font-weight:bold;">${r.kategori}</td>
+                    </tr>`;
+                });
+            }
+            html += `</table>`;
+
+            html += `<h3 style="font-size:11pt; font-weight:bold;">2. AUDIT INDIKATOR MUTU POR KEMENKES</h3>
+                     <table border="1" style="width:100%; border-collapse:collapse; font-size:9pt; margin-bottom:10px;">
+                        <tr style="background:#f0f0f0;">
+                            <th style="padding:6px; width:5%;">No</th>
+                            <th style="padding:6px; width:20%;">Periode/Poli</th>
+                            <th style="padding:6px; width:25%;">Indikator POR</th>
+                            <th style="padding:6px; width:30%;">Data Sampel</th>
+                            <th style="padding:6px; width:20%;">Capaian %</th>
+                        </tr>`;
+            
+            if(kuantitasRecords.length === 0) {
+                html += `<tr><td colspan="5" style="padding:10px; text-align:center;">Belum ada data indikator.</td></tr>`;
+            } else {
+                kuantitasRecords.forEach((r,i) => {
+                    html += `<tr>
+                        <td style="text-align:center; padding:6px;">${i+1}</td>
+                        <td style="padding:6px;">${r.bulan}/${r.unit}</td>
+                        <td style="padding:6px; font-weight:bold;">${r.ab}</td>
+                        <td style="padding:6px; font-size:8.5pt;">${r.ket}</td>
+                        <td style="text-align:center; font-weight:bold; padding:6px;">${r.hasil}</td>
+                    </tr>`;
+                });
+            }
+            html += `</table>`;
+
+            // TAMBAHKAN KESIMPULAN KE PDF
+            const kesimpulanContainer = document.getElementById('kesimpulan-por-container');
+            if (kuantitasRecords.length > 0 && kesimpulanContainer) {
+                let kesimpulanTeksPdf = "";
+                const kesimpulanBoxes = kesimpulanContainer.querySelectorAll('.p-5.border.rounded-xl');
+                
+                if(kesimpulanBoxes.length > 0) {
+                    html += `<div style="border: 2px solid #000; padding: 10px; margin-bottom: 20px; background-color: #f9f9f9;">`;
+                    html += `<h4 style="margin:0 0 5px 0; font-size:10pt;">KESIMPULAN EVALUASI POR</h4>`;
+                    
+                    kesimpulanBoxes.forEach(box => {
+                        const periode = box.querySelector('h4 span').innerText;
+                        const hasilAkhir = box.querySelector('.tracking-wide').innerText;
+                        html += `<p style="margin:5px 0; font-size:9pt;"><b>Periode ${periode}:</b> ${hasilAkhir}</p>`;
+                    });
+                    html += `</div>`;
+                }
+            } else {
+                html += `<br><br>`;
+            }
+
+            html += `<div class="html2pdf__page-break"></div>
+                     <h3 style="font-size:11pt; font-weight:bold;">3. PLAN OF ACTION (INTERVENSI)</h3>
+                     <table border="1" style="width:100%; border-collapse:collapse; font-size:9pt;">
+                        <tr style="background:#f0f0f0;">
+                            <th style="padding:6px; width:5%;">No</th>
+                            <th style="padding:6px; width:25%;">Masalah / Temuan Kasus</th>
+                            <th style="padding:6px; width:20%;">Intervensi Mutu</th>
+                            <th style="padding:6px; width:25%;">Detail Tindakan</th>
+                            <th style="padding:6px; width:15%;">Waktu & PIC</th>
+                            <th style="padding:6px; width:10%;">Status</th>
+                        </tr>`;
+            
+            const poaRows = document.querySelectorAll('#poa-table-body tr:not(#poa-empty)');
+            if (poaRows.length === 0) {
+                html += `<tr><td colspan="6" style="padding:10px; text-align:center;">Belum ada Plan of Action.</td></tr>`;
+            } else {
+                poaRows.forEach((tr, i) => {
+                    const cells = tr.querySelectorAll('td'); 
+                    if(cells.length < 6) return;
+                    const status = cells[5].querySelector('select').value;
+                    html += `<tr>
+                        <td style="text-align:center; padding:6px;">${i+1}</td>
+                        <td style="padding:6px; font-weight:bold;">${cells[0].innerText}</td>
+                        <td style="text-align:center; padding:6px;">${cells[1].innerText}</td>
+                        <td style="padding:6px; white-space:pre-wrap;">${cells[2].innerText}</td>
+                        <td style="text-align:center; padding:6px;">${cells[3].innerText}<br><span style="font-size:8pt;">(${cells[4].innerText})</span></td>
+                        <td style="text-align:center; padding:6px; font-weight:bold;">${status}</td>
+                    </tr>`;
+                });
+            }
+            html += `</table>`;
+
+            const opt = { 
+                margin:[10,10,10,10], 
+                filename:'Laporan_POR_PKM.pdf', 
+                jsPDF:{unit:'mm', format:[330.2, 215.9], orientation:'landscape'},
+                pagebreak: { mode: ['css', 'legacy'] }
+            };
+            
+            const wrapper = document.createElement('div'); 
+            wrapper.innerHTML = html; 
+            wrapper.style.cssText = "font-family:'Times New Roman', Times, serif; color:#000; width:1050px; padding:10px;";
+            
+            html2pdf().set(opt).from(wrapper).save().then(() => { 
+                btn.innerHTML = orig; 
+                btn.disabled = false; 
+            }).catch(e => {
+                console.error(e);
+                alert('Gagal menyusun PDF');
+                btn.innerHTML = orig; 
+                btn.disabled = false; 
+            });
+        }
+        
+        window.onload = function() { 
+            updatePORLabels(); 
+            switchTab('penjelasan');
+        };
+    </script>
+</body>
+</html>
